@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE — Luxury Athletic Performance</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #080808;
+  --bg: #0c0c0c;
+  --bg-elevated: #141414;
+  --bg-card: #1a1a1a;
+  --fg: #e8e0d4;
+  --fg-muted: #a89e90;
+  --fg-dim: #6b6258;
+  --copper: #b87333;
+  --copper-light: #d4956b;
+  --copper-dark: #8a5525;
+  --copper-glow: rgba(184,115,51,0.15);
+  --border: #2a2520;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto;overflow-x:hidden}
+body{
+  font-family:'Source Serif 4',Georgia,serif;
+  background:var(--bg-deep);
+  color:var(--fg);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+h1,h2,h3,h4,h5,h6,.font-heading{font-family:'Space Grotesk','Helvetica Neue',sans-serif}
+::selection{background:var(--copper);color:var(--bg-deep)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:var(--copper-dark);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--copper)}
+
+/* Preloader */
+#preloader{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--bg-deep);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:24px;
+}
+.preloader-brand{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(2rem,6vw,4rem);
+  font-weight:700;
+  color:var(--copper);
+  letter-spacing:0.3em;
+  opacity:0;
+}
+.preloader-line{
+  width:120px;height:1px;
+  background:var(--border);
+  position:relative;overflow:hidden;
+}
+.preloader-line::after{
+  content:'';position:absolute;
+  left:-100%;top:0;width:100%;height:100%;
+  background:var(--copper);
+  animation:preloaderSlide 1.2s ease-in-out infinite;
+}
+@keyframes preloaderSlide{0%{left:-100%}50%{left:0}100%{left:100%}}
+
+/* Film Grain */
+#grain{
+  position:fixed;inset:0;z-index:9998;
+  pointer-events:none;opacity:0.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:128px 128px;
+  animation:grainShift 0.4s steps(3) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0)}
+  33%{transform:translate(-2px,1px)}
+  66%{transform:translate(1px,-2px)}
+  100%{transform:translate(-1px,2px)}
+}
+
+/* Vignette */
+#vignette{
+  position:fixed;inset:0;z-index:9997;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.6) 100%);
+}
+
+/* Navigation */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  padding:24px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:all 0.5s cubic-bezier(0.22,1,0.36,1);
+  mix-blend-mode:difference;
+}
+#nav.scrolled{
+  background:rgba(8,8,8,0.9);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  padding:16px 40px;
+  mix-blend-mode:normal;
+}
+.nav-logo{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.1rem;font-weight:700;
+  letter-spacing:0.35em;color:var(--fg);
+  text-decoration:none;
+}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.75rem;font-weight:400;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--fg-muted);text-decoration:none;
+  transition:color 0.3s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;
+  bottom:-4px;left:0;width:0;height:1px;
+  background:var(--copper);transition:width 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+.nav-links a:hover{color:var(--fg)}
+.nav-links a:hover::after{width:100%}
+.nav-menu-btn{
+  display:none;background:none;border:none;cursor:pointer;
+  flex-direction:column;gap:5px;padding:4px;
+}
+.nav-menu-btn span{
+  display:block;width:24px;height:1px;
+  background:var(--fg);transition:all 0.3s;
+}
+
+/* Hero */
+#hero{
+  position:relative;height:100vh;min-height:600px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+#hero-canvas{
+  position:absolute;inset:0;z-index:1;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+}
+.hero-bg img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.3) contrast(1.1) saturate(0.8);
+  transform:scale(1.15);
+}
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,
+    rgba(8,8,8,0.4) 0%,
+    rgba(8,8,8,0.2) 40%,
+    rgba(8,8,8,0.6) 80%,
+    rgba(8,8,8,1) 100%
+  );
+}
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;
+  perspective:1000px;
+  transform-style:preserve-3d;
+}
+.hero-title-layer{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(4rem,14vw,12rem);
+  font-weight:700;letter-spacing:0.08em;
+  line-height:0.9;
+  will-change:transform,opacity;
+}
+.hero-title-back{
+  color:var(--copper-dark);
+  transform:translateZ(-40px);
+  opacity:0.3;filter:blur(8px);
+}
+.hero-title-mid{
+  color:var(--fg);
+  transform:translateZ(0px);
+  position:absolute;top:0;left:50%;
+  transform:translateX(-50%);
+}
+.hero-title-front{
+  color:transparent;
+  -webkit-text-stroke:1px var(--copper-light);
+  transform:translateZ(40px);
+  position:absolute;top:0;left:50%;
+  transform:translateX(-50%);
+  opacity:0.4;
+}
+.hero-sub{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(0.65rem,1.2vw,0.85rem);
+  font-weight:300;letter-spacing:0.4em;
+  text-transform:uppercase;color:var(--fg-muted);
+  margin-top:32px;opacity:0;
+}
+.hero-scroll-indicator{
+  position:absolute;bottom:40px;left:50%;
+  transform:translateX(-50%);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;
+}
+.hero-scroll-indicator span{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.6rem;letter-spacing:0.3em;
+  text-transform:uppercase;color:var(--fg-dim);
+}
+.scroll-line{
+  width:1px;height:40px;position:relative;overflow:hidden;
+  background:var(--border);
+}
+.scroll-line::after{
+  content:'';position:absolute;top:-100%;left:0;
+  width:100%;height:100%;background:var(--copper);
+  animation:scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine{0%{top:-100%}50%{top:0}100%{top:100%}}
+
+/* Floating elements */
+.float-el{
+  position:absolute;z-index:2;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.6rem;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--copper);
+  opacity:0;pointer-events:none;
+  will-change:transform;
+}
+.float-el-1{top:25%;left:8%;transform:translateZ(60px)}
+.float-el-2{top:35%;right:10%;transform:translateZ(-30px)}
+.float-el-3{bottom:30%;left:15%;transform:translateZ(20px)}
+
+/* Philosophy Section */
+#philosophy{
+  position:relative;padding:160px 40px;
+  overflow:hidden;
+}
+.phil-grid{
+  max-width:1400px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+.phil-image-wrap{
+  position:relative;overflow:hidden;
+  aspect-ratio:3/4;
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.phil-image-wrap img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.85) contrast(1.05) saturate(0.9);
+  transform:scale(1.1);
+}
+.phil-image-accent{
+  position:absolute;bottom:-20px;right:-20px;
+  width:60%;height:60%;
+  border:1px solid var(--copper-dark);
+  z-index:-1;opacity:0.4;
+}
+.phil-text{padding:40px 0}
+.phil-label{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.65rem;letter-spacing:0.4em;
+  text-transform:uppercase;color:var(--copper);
+  margin-bottom:24px;display:flex;align-items:center;gap:16px;
+}
+.phil-label::before{
+  content:'';width:40px;height:1px;background:var(--copper);
+}
+.phil-heading{
+  font-size:clamp(2rem,4vw,3.5rem);
+  font-weight:600;line-height:1.1;
+  margin-bottom:32px;color:var(--fg);
+}
+.phil-heading em{
+  font-style:italic;font-family:'Source Serif 4',serif;
+  color:var(--copper-light);
+}
+.phil-body{
+  font-size:1.05rem;line-height:1.8;
+  color:var(--fg-muted);margin-bottom:24px;
+  max-width:480px;
+}
+.phil-stats{
+  display:flex;gap:48px;margin-top:48px;
+  padding-top:32px;border-top:1px solid var(--border);
+}
+.phil-stat-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:2.5rem;font-weight:700;
+  color:var(--copper);line-height:1;
+}
+.phil-stat-label{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.65rem;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--fg-dim);
+  margin-top:8px;
+}
+
+/* Section Divider */
+.section-divider{
+  max-width:1400px;margin:0 auto;
+  padding:0 40px;
+}
+.section-divider-line{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),var(--copper-dark),var(--border),transparent);
+}
+
+/* Training Gallery */
+#training{
+  position:relative;overflow:hidden;
+}
+.training-header{
+  padding:120px 40px 60px;
+  max-width:1400px;margin:0 auto;
+  display:flex;justify-content:space-between;align-items:flex-end;
+}
+.training-header-left{}
+.training-label{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.65rem;letter-spacing:0.4em;
+  text-transform:uppercase;color:var(--copper);
+  margin-bottom:16px;display:flex;align-items:center;gap:16px;
+}
+.training-label::before{content:'';width:40px;height:1px;background:var(--copper)}
+.training-heading{
+  font-size:clamp(2rem,4vw,3.5rem);
+  font-weight:600;line-height:1.1;
+}
+.training-header-right{
+  font-size:0.85rem;color:var(--fg-dim);
+  max-width:300px;text-align:right;line-height:1.6;
+}
+.gallery-track-wrapper{
+  overflow:hidden;
+}
+.gallery-track{
+  display:flex;gap:32px;
+  padding:40px 40px 120px;
+  will-change:transform;
+}
+.gallery-card{
+  flex-shrink:0;
+  width:clamp(300px,35vw,420px);
+  height:clamp(400px,50vw,560px);
+  perspective:1200px;
+  cursor:pointer;
+}
+.card-inner{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.card-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:2px;overflow:hidden;
+}
+.card-front{
+  background:var(--bg-card);
+}
+.card-front img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.8) contrast(1.1) saturate(0.85);
+  transition:filter 0.6s;
+}
+.gallery-card:hover .card-front img{
+  filter:brightness(0.9) contrast(1.05) saturate(1);
+}
+.card-front-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 40%,rgba(8,8,8,0.8) 100%);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:32px;
+}
+.card-front-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.6rem;letter-spacing:0.3em;
+  color:var(--copper);margin-bottom:12px;
+}
+.card-front-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.4rem;font-weight:600;
+  color:var(--fg);margin-bottom:4px;
+}
+.card-front-cat{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.65rem;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--fg-dim);
+}
+.card-back{
+  transform:rotateY(180deg);
+  background:var(--bg-elevated);
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:40px;
+  border:1px solid var(--border);
+}
+.card-back-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.3rem;font-weight:600;
+  color:var(--fg);margin-bottom:16px;
+}
+.card-back-body{
+  font-size:0.95rem;line-height:1.7;
+  color:var(--fg-muted);margin-bottom:32px;
+}
+.card-back-meta{
+  display:flex;gap:24px;
+  padding-top:24px;border-top:1px solid var(--border);
+}
+.card-back-meta-item{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.6rem;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--copper);
+}
+.card-back-meta-item span{
+  display:block;font-size:1.1rem;
+  font-weight:600;color:var(--fg);
+  letter-spacing:0;margin-top:4px;
+}
+
+/* Facility Section */
+#facility{
+  position:relative;
+  padding:120px 0;
+  overflow:hidden;
+}
+.facility-header{
+  padding:0 40px 60px;
+  max-width:1400px;margin:0 auto;
+}
+.facility-label{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.65rem;letter-spacing:0.4em;
+  text-transform:uppercase;color:var(--copper);
+  margin-bottom:16px;display:flex;align-items:center;gap:16px;
+}
+.facility-label::before{content:'';width:40px;height:1px;background:var(--copper)}
+.facility-heading{
+  font-size:clamp(2rem,4vw,3.5rem);
+  font-weight:600;line-height:1.1;
+}
+.facility-carousel{
+  position:relative;
+  max-width:1400px;margin:0 auto;
+  padding:0 40px;
+}
+.facility-slide{
+  position:relative;
+  width:100%;aspect-ratio:16/9;
+  overflow:hidden;border-radius:2px;
+  opacity:0;position:absolute;top:0;left:0;
+}
+.facility-slide.active{opacity:1;position:relative}
+.facility-slide img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.75) contrast(1.1) saturate(0.85);
+  transform:scale(1.05);
+}
+#facility-canvas{
+  position:absolute;inset:0;z-index:2;
+  pointer-events:none;
+  mix-blend-mode:overlay;
+  opacity:0.3;
+}
+.facility-slide-overlay{
+  position:absolute;inset:0;z-index:3;
+  background:linear-gradient(90deg,rgba(8,8,8,0.8) 0%,transparent 50%,rgba(8,8,8,0.4) 100%);
+  display:flex;align-items:flex-end;
+  padding:60px;
+}
+.facility-slide-info{max-width:400px}
+.facility-slide-name{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.8rem;font-weight:600;
+  color:var(--fg);margin-bottom:8px;
+}
+.facility-slide-desc{
+  font-size:0.95rem;line-height:1.7;
+  color:var(--fg-muted);
+}
+.facility-nav{
+  display:flex;gap:12px;
+  padding:32px 40px 0;
+  max-width:1400px;margin:0 auto;
+}
+.facility-nav-btn{
+  width:48px;height:48px;
+  border:1px solid var(--border);
+  background:transparent;color:var(--fg-muted);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s;font-size:1.2rem;
+  font-family:'Space Grotesk',sans-serif;
+}
+.facility-nav-btn:hover{
+  border-color:var(--copper);color:var(--copper);
+  background:var(--copper-glow);
+}
+.facility-counter{
+  display:flex;align-items:center;
+  margin-left:auto;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.75rem;letter-spacing:0.1em;
+  color:var(--fg-dim);gap:8px;
+}
+.facility-counter .current{
+  font-size:1.5rem;font-weight:600;
+  color:var(--copper);
+}
+
+/* Community Section */
+#community{
+  position:relative;
+  padding:120px 40px 160px;
+  max-width:1400px;margin:0 auto;
+}
+.community-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:60px;
+}
+.community-label{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.65rem;letter-spacing:0.4em;
+  text-transform:uppercase;color:var(--copper);
+  margin-bottom:16px;display:flex;align-items:center;gap:16px;
+}
+.community-label::before{content:'';width:40px;height:1px;background:var(--copper)}
+.community-heading{
+  font-size:clamp(2rem,4vw,3.5rem);
+  font-weight:600;line-height:1.1;
+}
+.community-masonry{
+  columns:3;column-gap:24px;
+}
+.masonry-item{
+  break-inside:avoid;margin-bottom:24px;
+  position:relative;overflow:hidden;
+  border-radius:2px;
+  transform-style:preserve-3d;
+  perspective:800px;
+  transition:transform 0.6s cubic-bezier(0.22,1,0.36,1);
+  cursor:pointer;
+}
+.masonry-item:hover{
+  transform:translateY(-8px) rotateX(2deg) rotateY(-1deg) translateZ(20px);
+  z-index:10;
+}
+.masonry-item img{
+  width:100%;display:block;
+  filter:brightness(0.8) contrast(1.05) saturate(0.85);
+  transition:filter 0.6s,transform 0.6s;
+}
+.masonry-item:hover img{
+  filter:brightness(0.9) contrast(1.05) saturate(1);
+  transform:scale(1.03);
+}
+.masonry-item-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 50%,rgba(8,8,8,0.7) 100%);
+  opacity:0;transition:opacity 0.4s;
+  display:flex;align-items:flex-end;padding:24px;
+}
+.masonry-item:hover .masonry-item-overlay{opacity:1}
+.masonry-item-name{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.9rem;font-weight:500;color:var(--fg);
+}
+.masonry-item-role{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.6rem;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--copper);
+  margin-top:4px;
+}
+.masonry-item:nth-child(1){margin-top:0}
+.masonry-item:nth-child(2){margin-top:60px}
+.masonry-item:nth-child(4){margin-top:-40px}
+.masonry-item:nth-child(5){margin-top:30px}
+.masonry-item:nth-child(7){margin-top:-50px}
+.masonry-item:nth-child(8){margin-top:40px}
+
+/* Footer */
+#footer{
+  border-top:1px solid var(--border);
+  padding:80px 40px;
+}
+.footer-inner{
+  max-width:1400px;margin:0 auto;
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:60px;
+}
+.footer-brand{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.5rem;font-weight:700;
+  letter-spacing:0.3em;color:var(--copper);
+  margin-bottom:20px;
+}
+.footer-about{
+  font-size:0.9rem;line-height:1.7;
+  color:var(--fg-dim);max-width:320px;
+}
+.footer-col-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.65rem;letter-spacing:0.3em;
+  text-transform:uppercase;color:var(--fg-muted);
+  margin-bottom:20px;
+}
+.footer-col a{
+  display:block;font-size:0.9rem;
+  color:var(--fg-dim);text-decoration:none;
+  margin-bottom:12px;transition:color 0.3s;
+}
+.footer-col a:hover{color:var(--copper)}
+.footer-bottom{
+  max-width:1400px;margin:60px auto 0;
+  padding-top:32px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.footer-copy{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.7rem;letter-spacing:0.1em;
+  color:var(--fg-dim);
+}
+.footer-socials{display:flex;gap:16px}
+.footer-socials a{
+  width:36px;height:36px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--fg-dim);text-decoration:none;
+  transition:all 0.3s;font-size:0.85rem;
+}
+.footer-socials a:hover{
+  border-color:var(--copper);color:var(--copper);
+  background:var(--copper-glow);
+}
+
+/* Reveal animations */
+.reveal-up{opacity:0;transform:translateY(40px)}
+.reveal-clip{clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%)}
+.reveal-scale{opacity:0;transform:scale(0.9)}
+.reveal-left{opacity:0;transform:translateX(-40px)}
+.reveal-right{opacity:0;transform:translateX(40px)}
+
+/* Responsive */
+@media(max-width:1024px){
+  .phil-grid{grid-template-columns:1fr;gap:40px}
+  .phil-image-wrap{aspect-ratio:4/3;max-width:600px}
+  .phil-text{padding:0}
+  .community-masonry{columns:2}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  .masonry-item:nth-child(n){margin-top:0!important}
+}
+@media(max-width:768px){
+  #nav{padding:16px 24px}
+  .nav-links{display:none}
+  .nav-menu-btn{display:flex}
+  #hero{min-height:100svh}
+  .hero-title-front{display:none}
+  #philosophy{padding:100px 24px}
+  .phil-stats{gap:32px;flex-wrap:wrap}
+  .training-header{
+    flex-direction:column;align-items:flex-start;gap:24px;
+    padding:80px 24px 40px;
+  }
+  .training-header-right{text-align:left}
+  .gallery-track{padding:24px;gap:20px}
+  .gallery-card{width:280px;height:380px}
+  .facility-slide-overlay{padding:24px}
+  .facility-slide-name{font-size:1.3rem}
+  #community{padding:80px 24px 120px}
+  .community-masonry{columns:1}
+  #footer{padding:60px 24px}
+  .footer-inner{grid-template-columns:1fr;gap:40px}
+  .footer-bottom{flex-direction:column;gap:16px;text-align:center}
+  .float-el{display:none}
+}
+@media(max-width:480px){
+  .gallery-card{width:260px;height:360px}
+  .card-back{padding:24px}
+}
+
+/* Smooth appearance */
+body.loaded *{
+  transition-timing-function:cubic-bezier(0.22,1,0.36,1) !important;
+}
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div class="preloader-brand">FORGE</div>
+  <div class="preloader-line"></div>
+</div>
+
+<!-- Film Grain -->
+<div id="grain"></div>
+
+<!-- Vignette -->
+<div id="vignette"></div>
+
+<!-- Navigation -->
+<nav id="nav">
+  <a href="#" class="nav-logo">FORGE</a>
+  <ul class="nav-links">
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="#training">Training</a></li>
+    <li><a href="#facility">Facility</a></li>
+    <li><a href="#community">Community</a></li>
+  </ul>
+  <button class="nav-menu-btn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80" alt="Dark gym interior with dramatic lighting" loading="eager">
+  </div>
+  <div class="hero-overlay"></div>
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="float-el float-el-1">Est. 2019</div>
+  <div class="float-el float-el-2">Los Angeles</div>
+  <div class="float-el float-el-3">Performance Redefined</div>
+
+  <div class="hero-content">
+    <div class="hero-title-layer hero-title-back" data-speed="0.3">FORGE</div>
+    <div class="hero-title-layer hero-title-mid" data-speed="0.5">FORGE</div>
+    <div class="hero-title-layer hero-title-front" data-speed="0.7">FORGE</div>
+    <p class="hero-sub">Luxury Athletic Performance</p>
+  </div>
+
+  <div class="hero-scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Philosophy -->
+<section id="philosophy">
+  <div class="phil-grid">
+    <div class="phil-image-wrap reveal-clip">
+      <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1200&q=80" alt="Athlete in intense training moment" loading="lazy">
+      <div class="phil-image-accent"></div>
+    </div>
+    <div class="phil-text">
+      <div class="phil-label reveal-up">Our Philosophy</div>
+      <h2 class="phil-heading reveal-up">Strength Is <em>Sculpted,</em> Not Given</h2>
+      <p class="phil-body reveal-up">We believe that true athletic power emerges from the intersection of relentless discipline and refined technique. Every session at FORGE is designed to push boundaries while honoring the body's architecture—building not just muscle, but lasting resilience.</p>
+      <p class="phil-body reveal-up">Our methodology draws from decades of sports science, filtered through a lens of uncompromising attention to detail. The result: transformations that are as visible as they are deeply felt.</p>
+      <div class="phil-stats reveal-up">
+        <div>
+          <div class="phil-stat-num" data-count="97">0</div>
+          <div class="phil-stat-label">Member Retention %</div>
+        </div>
+        <div>
+          <div class="phil-stat-num" data-count="12">0</div>
+          <div class="phil-stat-label">Expert Coaches</div>
+        </div>
+        <div>
+          <div class="phil-stat-num" data-count="5">0</div>
+          <div class="phil-stat-label">Years of Excellence</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><div class="section-divider-line"></div></div>
+
+<!-- Training Gallery -->
+<section id="training">
+  <div class="training-header">
+    <div class="training-header-left">
+      <div class="training-label reveal-up">Training Programs</div>
+      <h2 class="training-heading reveal-up">Disciplines<br>of Power</h2>
+    </div>
+    <div class="training-header-right reveal-up">
+      Each program is a carefully orchestrated progression—designed to challenge, refine, and elevate the human machine.
+    </div>
+  </div>
+  <div class="gallery-track-wrapper">
+    <div class="gallery-track" id="galleryTrack">
+
+      <div class="gallery-card" data-flip-index="0">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=80" alt="Strength training portrait" loading="lazy">
+            <div class="card-front-overlay">
+              <div class="card-front-num">01</div>
+              <div class="card-front-title">Forge Strength</div>
+              <div class="card-front-cat">Powerlifting</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-back-title">Forge Strength</div>
+            <div class="card-back-body">Progressive overload protocols built around compound movements. Squat, bench, deadlift—mastered with surgical precision under expert guidance.</div>
+            <div class="card-back-meta">
+              <div class="card-back-meta-item">Duration<span>12 Weeks</span></div>
+              <div class="card-back-meta-item">Level<span>Intermediate</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-card" data-flip-index="1">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?auto=format&fit=crop&w=800&q=80" alt="Runner at golden hour" loading="lazy">
+            <div class="card-front-overlay">
+              <div class="card-front-num">02</div>
+              <div class="card-front-title">Endure</div>
+              <div class="card-front-cat">Endurance</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-back-title">Endure</div>
+            <div class="card-back-body">Aerobic and anaerobic conditioning fused with mobility work. Build the engine that never quits—on the track, on the road, in life.</div>
+            <div class="card-back-meta">
+              <div class="card-back-meta-item">Duration<span>8 Weeks</span></div>
+              <div class="card-back-meta-item">Level<span>All Levels</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-card" data-flip-index="2">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80" alt="Boxer in training" loading="lazy">
+            <div class="card-front-overlay">
+              <div class="card-front-num">03</div>
+              <div class="card-front-title">Strike</div>
+              <div class="card-front-cat">Combat Arts</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-back-title">Strike</div>
+            <div class="card-back-body">Boxing and kickboxing fundamentals woven into high-intensity conditioning. Sharpen reflexes, forge mental toughness, and learn the sweet science.</div>
+            <div class="card-back-meta">
+              <div class="card-back-meta-item">Duration<span>10 Weeks</span></div>
+              <div class="card-back-meta-item">Level<span>Beginner</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-card" data-flip-index="3">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <img src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=80" alt="Athletic bodyweight training" loading="lazy">
+            <div class="card-front-overlay">
+              <div class="card-front-num">04</div>
+              <div class="card-front-title">Ascend</div>
+              <div class="card-front-cat">Calisthenics</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-back-title">Ascend</div>
+            <div class="card-back-body">Master your own bodyweight through progressive calisthenics. From fundamentals to advanced skills—muscle-ups, planches, and beyond.</div>
+            <div class="card-back-meta">
+              <div class="card-back-meta-item">Duration<span>Ongoing</span></div>
+              <div class="card-back-meta-item">Level<span>All Levels</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-card" data-flip-index="4">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <img src="https://images.unsplash.com/photo-1597347316205-36f6c451902a?auto=format&fit=crop&w=800&q=80" alt="Heavy weightlifting" loading="lazy">
+            <div class="card-front-overlay">
+              <div class="card-front-num">05</div>
+              <div class="card-front-title">Titan</div>
+              <div class="card-front-cat">Hypertrophy</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-back-title">Titan</div>
+            <div class="card-back-body">Scientifically calibrated volume and intensity for maximum muscle growth. Every set, every rep engineered for hypertrophic adaptation.</div>
+            <div class="card-back-meta">
+              <div class="card-back-meta-item">Duration<span>16 Weeks</span></div>
+              <div class="card-back-meta-item">Level<span>Advanced</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-card" data-flip-index="5">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <img src="https://images.unsplash.com/photo-1605296867424-35fc25c9212a?auto=format&fit=crop&w=800&q=80" alt="Woman stretching at golden hour" loading="lazy">
+            <div class="card-front-overlay">
+              <div class="card-front-num">06</div>
+              <div class="card-front-title">Restore</div>
+              <div class="card-front-cat">Recovery</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-back-title">Restore</div>
+            <div class="card-back-body">Active recovery, mobility flows, and breathwork sessions designed to complement your training. Because growth happens in restoration.</div>
+            <div class="card-back-meta">
+              <div class="card-back-meta-item">Duration<span>Ongoing</span></div>
+              <div class="card-back-meta-item">Level<span>All Levels</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><div class="section-divider-line"></div></div>
+
+<!-- Facility -->
+<section id="facility">
+  <div class="facility-header">
+    <div class="facility-label reveal-up">The Space</div>
+    <h2 class="facility-heading reveal-up">Where Iron<br>Meets Intention</h2>
+  </div>
+  <div class="facility-carousel" id="facilityCarousel">
+    <div class="facility-slide active" data-slide="0">
+      <img src="https://images.unsplash.com/photo-1558611848-73f7eb4001a1?auto=format&fit=crop&w=1600&q=80" alt="Luxury gym interior with equipment" loading="lazy">
+      <canvas id="facility-canvas"></canvas>
+      <div class="facility-slide-overlay">
+        <div class="facility-slide-info">
+          <div class="facility-slide-name">The Main Floor</div>
+          <div class="facility-slide-desc">3,200 sq ft of open training space with competition-grade equipment, natural light, and industrial elegance.</div>
+        </div>
+      </div>
+    </div>
+    <div class="facility-slide" data-slide="1">
+      <img src="https://images.unsplash.com/photo-1533681904393-9ab6ebed745e?auto=format&fit=crop&w=1600&q=80" alt="Boxing and combat training area" loading="lazy">
+      <div class="facility-slide-overlay">
+        <div class="facility-slide-info">
+          <div class="facility-slide-name">The Ring</div>
+          <div class="facility-slide-desc">Dedicated combat arts studio with a regulation boxing ring, heavy bags, and padded flooring for safe, intense training.</div>
+        </div>
+      </div>
+    </div>
+    <div class="facility-slide" data-slide="2">
+      <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1600&q=80" alt="Strength training equipment detail" loading="lazy">
+      <div class="facility-slide-overlay">
+        <div class="facility-slide-info">
+          <div class="facility-slide-name">The Forge Room</div>
+          <div class="facility-slide-desc">Our signature strength zone—rouge barbells, competition benches, and calibrated plates. Where PRs are born.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="facility-nav">
+    <button class="facility-nav-btn" id="facPrev" aria-label="Previous">&#8592;</button>
+    <button class="facility-nav-btn" id="facNext" aria-label="Next">&#8594;</button>
+    <div class="facility-counter">
+      <span class="current" id="facCurrent">01</span>
+      <span>/</span>
+      <span id="facTotal">03</span>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><div class="section-divider-line"></div></div>
+
+<!-- Community -->
+<section id="community">
+  <div class="community-header">
+    <div>
+      <div class="community-label reveal-up">The Collective</div>
+      <h2 class="community-heading reveal-up">Built by<br>Those Who Show Up</h2>
+    </div>
+  </div>
+  <div class="community-masonry" id="communityGrid">
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=80" alt="Group yoga session" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">Morning Collective</div><div class="masonry-item-role">Group Training</div></div>
+      </div>
+    </div>
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=600&q=80" alt="Outdoor training session" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">Alpine Protocol</div><div class="masonry-item-role">Outdoor Program</div></div>
+      </div>
+    </div>
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1526698905402-e13b880ad864?auto=format&fit=crop&w=600&q=80" alt="Diverse group training together" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">Unity Sessions</div><div class="masonry-item-role">Community Event</div></div>
+      </div>
+    </div>
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=600&q=80" alt="Athlete performing pull-ups" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">Marcus Chen</div><div class="masonry-item-role">Member Since 2021</div></div>
+      </div>
+    </div>
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=600&q=80" alt="Woman in focused training" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">Ava Rodriguez</div><div class="masonry-item-role">Coach / Member</div></div>
+      </div>
+    </div>
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=80" alt="Man in intense workout" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">James Okafor</div><div class="masonry-item-role">Member Since 2020</div></div>
+      </div>
+    </div>
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1550345332-09e3ac987658?auto=format&fit=crop&w=600&q=80" alt="Team training together" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">Forge Games</div><div class="masonry-item-role">Annual Competition</div></div>
+      </div>
+    </div>
+
+    <div class="masonry-item reveal-up">
+      <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80" alt="Combat training group" loading="lazy">
+      <div class="masonry-item-overlay">
+        <div><div class="masonry-item-name">Fight Night</div><div class="masonry-item-role">Special Event</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">FORGE</div>
+      <p class="footer-about">Luxury athletic performance in the heart of Los Angeles. Where discipline meets design, and strength becomes art.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Navigate</div>
+      <a href="#philosophy">Philosophy</a>
+      <a href="#training">Programs</a>
+      <a href="#facility">Facility</a>
+      <a href="#community">Community</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Programs</div>
+      <a href="#">Forge Strength</a>
+      <a href="#">Endure</a>
+      <a href="#">Strike</a>
+      <a href="#">Ascend</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Contact</div>
+      <a href="#">hello@forge.la</a>
+      <a href="#">+1 (310) 555-0147</a>
+      <a href="#">8421 Wilshire Blvd</a>
+      <a href="#">Beverly Hills, CA</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">&copy; 2024 FORGE. All rights reserved.</div>
+    <div class="footer-socials">
+      <a href="#" aria-label="Instagram">&#9679;</a>
+      <a href="#" aria-label="YouTube">&#9679;</a>
+      <a href="#" aria-label="Twitter">&#9679;</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ─── Preloader ───
+  const preloader = document.getElementById('preloader');
+  const preloaderBrand = preloader.querySelector('.preloader-brand');
+
+  gsap.to(preloaderBrand, { opacity:1, duration:0.8, ease:'power2.out', delay:0.2 });
+  gsap.to(preloader, {
+    opacity:0, duration:0.8, ease:'power3.inOut', delay:2,
+    onComplete:()=>{
+      preloader.style.display='none';
+      document.body.classList.add('loaded');
+      initAnimations();
+    }
+  });
+
+  // ─── Navigation ───
+  const nav = document.getElementById('nav');
+  let lastScroll = 0;
+  window.addEventListener('scroll', ()=>{
+    const y = window.scrollY;
+    if(y > 80) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+    lastScroll = y;
+  }, {passive:true});
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+
+  // ─── Hero Mouse Parallax ───
+  const heroContent = document.querySelector('.hero-content');
+  const titleLayers = document.querySelectorAll('.hero-title-layer');
+  const floatEls = document.querySelectorAll('.float-el');
+  const heroBg = document.querySelector('.hero-bg img');
+  let mouseX = 0, mouseY = 0, currentX = 0, currentY = 0;
+
+  document.addEventListener('mousemove', e=>{
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  function updateParallax(){
+    currentX += (mouseX - currentX) * 0.06;
+    currentY += (mouseY - currentY) * 0.06;
+
+    titleLayers.forEach(layer=>{
+      const speed = parseFloat(layer.dataset.speed) || 0.5;
+      const x = currentX * 30 * speed;
+      const y = currentY * 20 * speed;
+      layer.style.transform = `translateX(calc(-50% + ${x}px)) translateY(${y}px) translateZ(${speed > 0.5 ? 40 : speed < 0.4 ? -40 : 0}px)`;
+    });
+
+    floatEls.forEach((el, i)=>{
+      const s = (i + 1) * 15;
+      el.style.transform = `translate(${currentX * s}px, ${currentY * s}px)`;
+    });
+
+    if(heroBg){
+      heroBg.style.transform = `scale(1.15) translate(${currentX * -10}px, ${currentY * -10}px)`;
+    }
+
+    requestAnimationFrame(updateParallax);
+  }
+  updateParallax();
+
+  // ─── Hero Three.js Particles ───
+  const heroCanvas = document.getElementById('hero-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 5;
+
+  const renderer = new THREE.WebGLRenderer({ canvas:heroCanvas, alpha:true, antialias:false });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const particleCount = 120;
+  const positions = new Float32Array(particleCount * 3);
+  const sizes = new Float32Array(particleCount);
+  const speeds = new Float32Array(particleCount);
+
+  for(let i = 0; i < particleCount; i++){
+    positions[i*3] = (Math.random() - 0.5) * 16;
+    positions[i*3+1] = (Math.random() - 0.5) * 10;
+    positions[i*3+2] = (Math.random() - 0.5) * 8 - 2;
+    sizes[i] = Math.random() * 3 + 1;
+    speeds[i] = Math.random() * 0.3 + 0.1;
+  }
+
+  const particleGeometry = new THREE.BufferGeometry();
+  particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  particleGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const particleMaterial = new THREE.ShaderMaterial({
+    uniforms:{
+      uTime:{value:0},
+      uColor:{value:new THREE.Color(0xb87333)},
+      uMouse:{value:new THREE.Vector2(0,0)}
+    },
+    vertexShader:`
+      attribute float size;
+      uniform float uTime;
+      uniform vec2 uMouse;
+      varying float vAlpha;
+      void main(){
+        vec3 pos = position;
+        pos.y += sin(uTime * 0.3 + position.x * 0.5) * 0.3;
+        pos.x += cos(uTime * 0.2 + position.y * 0.4) * 0.2;
+        pos.x += uMouse.x * 0.5;
+        pos.y += uMouse.y * 0.3;
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_PointSize = size * (200.0 / -mvPosition.z);
+        gl_Position = projectionMatrix * mvPosition;
+        vAlpha = smoothstep(0.0, 3.0, -mvPosition.z) * (1.0 - smoothstep(6.0, 12.0, -mvPosition.z));
+      }
+    `,
+    fragmentShader:`
+      uniform vec3 uColor;
+      varying float vAlpha;
+      void main(){
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        float alpha = smoothstep(1.0, 0.0, d) * vAlpha * 0.4;
+        gl_FragColor = vec4(uColor, alpha);
+      }
+    `,
+    transparent:true,
+    depthWrite:false,
+    blending:THREE.AdditiveBlending
+  });
+
+  const particles = new THREE.Points(particleGeometry, particleMaterial);
+  scene.add(particles);
+
+  let heroTime = 0;
+  function animateHero(){
+    heroTime += 0.016;
+    particleMaterial.uniforms.uTime.value = heroTime;
+    particleMaterial.uniforms.uMouse.value.set(currentX, currentY);
+    particles.rotation.y = heroTime * 0.02;
+    renderer.render(scene, camera);
+    requestAnimationFrame(animateHero);
+  }
+  animateHero();
+
+  // ─── Facility WebGL Distortion ───
+  const facCanvas = document.getElementById('facility-canvas');
+  const facSlide = document.querySelector('.facility-slide.active');
+  if(facCanvas && facSlide){
+    const facRenderer = new THREE.WebGLRenderer({ canvas:facCanvas, alpha:true, antialias:false });
+    facRenderer.setSize(facSlide.offsetWidth, facSlide.offsetHeight);
+    facRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+    const facScene = new THREE.Scene();
+    const facCamera = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+    const facGeo = new THREE.PlaneGeometry(2,2);
+    const facMat = new THREE.ShaderMaterial({
+      uniforms:{
+        uTime:{value:0},
+        uIntensity:{value:0.05}
+      },
+      vertexShader:`
+        varying vec2 vUv;
+        void main(){
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader:`
+        uniform float uTime;
+        uniform float uIntensity;
+        varying vec2 vUv;
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float noise(vec2 p){
+          vec2 i=floor(p),f=fract(p);
+          f=f*f*(3.0-2.0*f);
+          return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+        }
+        void main(){
+          vec2 uv = vUv;
+          float n = noise(uv * 4.0 + uTime * 0.3);
+          vec2 offset = (n - 0.5) * uIntensity;
+          float r = noise(uv * 3.0 + offset + uTime * 0.1);
+          float g = noise(uv * 3.0 + offset + uTime * 0.1 + 0.5);
+          float b = noise(uv * 3.0 + offset + uTime * 0.1 + 1.0);
+          gl_FragColor = vec4(vec3(r,g,b) * 0.15, 0.3);
+        }
+      `,
+      transparent:true,
+      depthWrite:false
+    });
+    const facMesh = new THREE.Mesh(facGeo, facMat);
+    facScene.add(facMesh);
+
+    let facTime = 0;
+    function animateFac(){
+      facTime += 0.016;
+      facMat.uniforms.uTime.value = facTime;
+      facRenderer.render(facScene, facCamera);
+      requestAnimationFrame(animateFac);
+    }
+    animateFac();
+
+    window.addEventListener('resize', ()=>{
+      const w = facSlide ? facSlide.offsetWidth : 800;
+      const h = facSlide ? facSlide.offsetHeight : 450;
+      facRenderer.setSize(w, h);
+    });
+  }
+
+  // ─── GSAP Animations ───
+  function initAnimations(){
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero entrance
+    const heroTl = gsap.timeline({delay:0.3});
+    heroTl
+      .from('.hero-title-back', {opacity:0, scale:0.8, duration:1.2, ease:'power3.out'})
+      .from('.hero-title-mid', {opacity:0, y:40, duration:1, ease:'power3.out'}, '-=0.8')
+      .from('.hero-title-front', {opacity:0, scale:1.2, duration:1, ease:'power3.out'}, '-=0.6')
+      .to('.hero-sub', {opacity:1, y:0, duration:0.8, ease:'power2.out'}, '-=0.4')
+      .to('.hero-scroll-indicator', {opacity:1, duration:0.6, ease:'power2.out'}, '-=0.2')
+      .to(floatEls, {opacity:0.6, duration:0.8, stagger:0.15, ease:'power2.out'}, '-=0.6');
+
+    // Hero scroll parallax
+    gsap.to('.hero-content', {
+      scrollTrigger:{trigger:'#hero', start:'top top', end:'bottom top', scrub:true},
+      y:150, opacity:0, ease:'none'
+    });
+    gsap.to('.hero-bg img', {
+      scrollTrigger:{trigger:'#hero', start:'top top', end:'bottom top', scrub:true},
+      y:100, scale:1.25, ease:'none'
+    });
+    gsap.to('.hero-scroll-indicator', {
+      scrollTrigger:{trigger:'#hero', start:'10% top', end:'30% top', scrub:true},
+      opacity:0, y:-20, ease:'none'
+    });
+
+    // Philosophy reveal
+    gsap.utils.toArray('.reveal-up').forEach(el=>{
+      gsap.to(el, {
+        scrollTrigger:{trigger:el, start:'top 85%', end:'top 60%', scrub:1},
+        opacity:1, y:0, ease:'power2.out'
+      });
+    });
+
+    // Philosophy image clip-path reveal
+    gsap.to('.phil-image-wrap', {
+      scrollTrigger:{trigger:'.phil-image-wrap', start:'top 80%', end:'top 40%', scrub:1},
+      clipPath:'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+      ease:'power2.inOut'
+    });
+
+    // Philosophy image parallax
+    gsap.to('.phil-image-wrap img', {
+      scrollTrigger:{trigger:'.phil-image-wrap', start:'top bottom', end:'bottom top', scrub:true},
+      y:-60, ease:'none'
+    });
+
+    // Counter animation
+    gsap.utils.toArray('.phil-stat-num').forEach(el=>{
+      const target = parseInt(el.dataset.count);
+      const obj = {val:0};
+      ScrollTrigger.create({
+        trigger:el, start:'top 85%',
+        once:true,
+        onEnter:()=>{
+          gsap.to(obj, {
+            val:target, duration:2, ease:'power2.out',
+            onUpdate:()=>{ el.textContent = Math.round(obj.val); }
+          });
+        }
+      });
+    });
+
+    // ─── Horizontal Scroll Gallery ───
+    const galleryTrack = document.getElementById('galleryTrack');
+    const cards = galleryTrack.querySelectorAll('.gallery-card');
+    const totalCardWidth = () => {
+      let w = 0;
+      cards.forEach(c => w += c.offsetWidth + 32);
+      return w;
+    };
+
+    const galleryScrollTrigger = ScrollTrigger.create({
+      trigger:'#training',
+      start:'top top',
+      end:() => '+=' + (totalCardWidth() - window.innerWidth + 200),
+      pin:true,
+      scrub:1,
+      anticipatePin:1,
+      invalidateOnRefresh:true,
+      onUpdate:self=>{
+        const progress = self.progress;
+        const maxX = totalCardWidth() - window.innerWidth + 80;
+        gsap.set(galleryTrack, {x: -progress * maxX});
+
+        // 3D card flip based on position
+        cards.forEach((card, i)=>{
+          const cardCenter = (card.offsetLeft + card.offsetWidth / 2 - progress * maxX + window.innerWidth / 2) / window.innerWidth;
+          const flipAngle = Math.max(0, Math.min(180, (cardCenter - 0.3) * 360));
+          const inner = card.querySelector('.card-inner');
+          if(inner){
+            gsap.set(inner, { rotateY: flipAngle, rotateX: Math.sin(flipAngle * Math.PI / 360) * 5 });
+          }
+        });
+      }
+    });
+
+    // ─── Facility Carousel Scroll Transition ───
+    const facSlides = document.querySelectorAll('.facility-slide');
+    const facCurrentEl = document.getElementById('facCurrent');
+    let currentSlide = 0;
+
+    function showSlide(index, direction){
+      if(index < 0) index = facSlides.length - 1;
+      if(index >= facSlides.length) index = 0;
+
+      const outgoing = facSlides[currentSlide];
+      const incoming = facSlides[index];
+
+      const tl = gsap.timeline();
+      tl
+        .to(outgoing.querySelector('img'), {
+          scale:1.15, filter:'brightness(0.4) contrast(1.2) saturate(0.5)',
+          duration:0.8, ease:'power3.inOut'
+        })
+        .to(outgoing.querySelector('.facility-slide-overlay'), {
+          opacity:0, duration:0.4, ease:'power2.in'
+        }, 0)
+        .set(outgoing, {className:'facility-slide'})
+        .set(incoming, {className:'facility-slide active'})
+        .fromTo(incoming.querySelector('img'),
+          {scale:1.2, filter:'brightness(0.5) contrast(1.2) saturate(0.6)'},
+          {scale:1.05, filter:'brightness(0.75) contrast(1.1) saturate(0.85)', duration:1, ease:'power3.out'},
+          0.1
+        )
+        .fromTo(incoming.querySelector('.facility-slide-overlay'),
+          {opacity:0, y:20},
+          {opacity:1, y:0, duration:0.6, ease:'power2.out'},
+          0.4
+        );
+
+      currentSlide = index;
+      if(facCurrentEl) facCurrentEl.textContent = String(currentSlide + 1).padStart(2, '0');
+
+      // Move facility canvas to active slide
+      const canvas = document.getElementById('facility-canvas');
+      if(canvas && incoming){
+        incoming.appendChild(canvas);
+        const facRenderer = canvas.__renderer;
+        if(facRenderer){
+          facRenderer.setSize(incoming.offsetWidth, incoming.offsetHeight);
+        }
+      }
+    }
+
+    // Store renderer reference
+    if(facCanvas && facCanvas.__renderer) {
+      // Already stored during creation
+    }
+
+    document.getElementById('facPrev').addEventListener('click', ()=> showSlide(currentSlide - 1));
+    document.getElementById('facNext').addEventListener('click', ()=> showSlide(currentSlide + 1));
+
+    // Auto-advance on scroll
+    ScrollTrigger.create({
+      trigger:'#facility',
+      start:'top 60%',
+      end:'bottom 40%',
+      onEnter:()=> showSlide(1),
+      onLeaveBack:()=> showSlide(0),
+      onEnterBack:()=> showSlide(1),
+      onLeave:()=> showSlide(2)
+    });
+
+    // Facility zoom on scroll
+    gsap.to('.facility-carousel', {
+      scrollTrigger:{trigger:'.facility-carousel', start:'top 80%', end:'top 20%', scrub:true},
+      scale:1, ease:'power2.out', from:{scale:0.95}
+    });
+
+    // ─── Community Masonry Reveals ───
+    gsap.utils.toArray('.masonry-item').forEach((item, i)=>{
+      gsap.to(item, {
+        scrollTrigger:{trigger:item, start:'top 90%', end:'top 60%', scrub:1},
+        opacity:1, y:0, ease:'power2.out',
+        delay:i * 0.05
+      });
+    });
+
+    // ─── Section divider animations ───
+    gsap.utils.toArray('.section-divider-line').forEach(line=>{
+      gsap.fromTo(line, {scaleX:0}, {
+        scrollTrigger:{trigger:line, start:'top 90%', end:'top 70%', scrub:1},
+        scaleX:1, ease:'power2.inOut', transformOrigin:'left center'
+      });
+    });
+
+    // Footer reveal
+    gsap.from('#footer', {
+      scrollTrigger:{trigger:'#footer', start:'top 95%', end:'top 70%', scrub:1},
+      opacity:0, y:30, ease:'power2.out'
+    });
+
+    ScrollTrigger.refresh();
+  }
+
+  // ─── Resize Handler ───
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ─── Mobile Menu Toggle ───
+  const menuBtn = document.querySelector('.nav-menu-btn');
+  const navLinks = document.querySelector('.nav-links');
+  let menuOpen = false;
+  if(menuBtn){
+    menuBtn.addEventListener('click', ()=>{
+      menuOpen = !menuOpen;
+      if(menuOpen){
+        navLinks.style.display = 'flex';
+        navLinks.style.position = 'fixed';
+        navLinks.style.top = '0';
+        navLinks.style.left = '0';
+        navLinks.style.right = '0';
+        navLinks.style.bottom = '0';
+        navLinks.style.flexDirection = 'column';
+        navLinks.style.alignItems = 'center';
+        navLinks.style.justifyContent = 'center';
+        navLinks.style.background = 'rgba(8,8,8,0.97)';
+        navLinks.style.zIndex = '9998';
+        navLinks.style.gap = '32px';
+        gsap.fromTo(navLinks, {opacity:0}, {opacity:1, duration:0.4});
+        navLinks.querySelectorAll('a').forEach((a, i)=>{
+          a.style.fontSize = '1.2rem';
+        });
+      } else {
+        gsap.to(navLinks, {
+          opacity:0, duration:0.3, onComplete:()=>{
+            navLinks.style.display = '';
+            navLinks.style.position = '';
+            navLinks.style.top = '';
+            navLinks.style.left = '';
+            navLinks.style.right = '';
+            navLinks.style.bottom = '';
+            navLinks.style.flexDirection = '';
+            navLinks.style.alignItems = '';
+            navLinks.style.justifyContent = '';
+            navLinks.style.background = '';
+            navLinks.style.zIndex = '';
+            navLinks.style.gap = '';
+            navLinks.querySelectorAll('a').forEach(a=>{
+              a.style.fontSize = '';
+            });
+          }
+        });
+      }
+    });
+    navLinks.querySelectorAll('a').forEach(a=>{
+      a.addEventListener('click', ()=>{
+        if(menuOpen) menuBtn.click();
+      });
+    });
+  }
+
+  // ─── Gyroscope Parallax (Mobile) ───
+  if(window.DeviceOrientationEvent){
+    window.addEventListener('deviceorientation', e=>{
+      if(e.gamma === null) return;
+      const x = (e.gamma / 45);
+      const y = (e.beta - 45) / 45;
+      mouseX = Math.max(-1, Math.min(1, x));
+      mouseY = Math.max(-1, Math.min(1, y));
+    }, {passive:true});
+  }
+
+})();
+</script>
+</body>
+</html>
