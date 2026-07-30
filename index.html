@@ -3,8 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FORGE — Luxury Athletic Performance</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<title>FORGE — Luxury Athletic Performance | Beverly Hills</title>
+<meta name="description" content="FORGE is a luxury athletic performance studio in Beverly Hills. Expert-coached strength, endurance, combat and recovery programs in a members-only facility.">
+<meta name="theme-color" content="#080808">
+<link rel="canonical" href="https://forge.la/">
+
+<!-- Open Graph / social sharing -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="FORGE — Luxury Athletic Performance">
+<meta property="og:description" content="Where discipline meets design. Expert-coached strength, endurance, combat and recovery programs in Beverly Hills.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80">
+<meta property="og:url" content="https://forge.la/">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ctext x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='20' font-weight='700' fill='%23b87333' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -96,15 +110,17 @@ h1,h2,h3,h4,h5,h6,.font-heading{font-family:'Space Grotesk','Helvetica Neue',san
   position:fixed;top:0;left:0;right:0;z-index:9999;
   padding:24px 40px;
   display:flex;align-items:center;justify-content:space-between;
-  transition:all 0.5s cubic-bezier(0.22,1,0.36,1);
-  mix-blend-mode:difference;
+  transition:background 0.5s cubic-bezier(0.22,1,0.36,1),padding 0.5s cubic-bezier(0.22,1,0.36,1);
+  /* A subtle scrim keeps nav text legible over any hero imagery without the
+     rectangular artifact that mix-blend-mode:difference produced. */
+  background:linear-gradient(180deg,rgba(8,8,8,0.55) 0%,rgba(8,8,8,0) 100%);
 }
 #nav.scrolled{
   background:rgba(8,8,8,0.9);
   backdrop-filter:blur(20px);
   -webkit-backdrop-filter:blur(20px);
   padding:16px 40px;
-  mix-blend-mode:normal;
+  border-bottom:1px solid var(--border);
 }
 .nav-logo{
   font-family:'Space Grotesk',sans-serif;
@@ -315,10 +331,14 @@ h1,h2,h3,h4,h5,h6,.font-heading{font-family:'Space Grotesk','Helvetica Neue',san
 /* Training Gallery */
 #training{
   position:relative;overflow:hidden;
+  /* The section is pinned for the horizontal scroll, so lay it out to fill
+     exactly one viewport and keep the cards fully visible. */
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
 }
 .training-header{
-  padding:120px 40px 60px;
-  max-width:1400px;margin:0 auto;
+  padding:0 40px 40px;
+  max-width:1400px;margin:0 auto;width:100%;
   display:flex;justify-content:space-between;align-items:flex-end;
 }
 .training-header-left{}
@@ -342,13 +362,14 @@ h1,h2,h3,h4,h5,h6,.font-heading{font-family:'Space Grotesk','Helvetica Neue',san
 }
 .gallery-track{
   display:flex;gap:32px;
-  padding:40px 40px 120px;
+  padding:0 40px;
   will-change:transform;
 }
 .gallery-card{
   flex-shrink:0;
-  width:clamp(300px,35vw,420px);
-  height:clamp(400px,50vw,560px);
+  width:clamp(280px,32vw,400px);
+  /* Cap against viewport height so a pinned card never runs off screen. */
+  height:min(56vh,520px);
   perspective:1200px;
   cursor:pointer;
 }
@@ -666,12 +687,12 @@ h1,h2,h3,h4,h5,h6,.font-heading{font-family:'Space Grotesk','Helvetica Neue',san
   #philosophy{padding:100px 24px}
   .phil-stats{gap:32px;flex-wrap:wrap}
   .training-header{
-    flex-direction:column;align-items:flex-start;gap:24px;
-    padding:80px 24px 40px;
+    flex-direction:column;align-items:flex-start;gap:16px;
+    padding:0 24px 32px;
   }
   .training-header-right{text-align:left}
-  .gallery-track{padding:24px;gap:20px}
-  .gallery-card{width:280px;height:380px}
+  .gallery-track{padding:0 24px;gap:20px}
+  .gallery-card{width:270px;height:min(52vh,400px)}
   .facility-slide-overlay{padding:24px}
   .facility-slide-name{font-size:1.3rem}
   #community{padding:80px 24px 120px}
@@ -682,13 +703,47 @@ h1,h2,h3,h4,h5,h6,.font-heading{font-family:'Space Grotesk','Helvetica Neue',san
   .float-el{display:none}
 }
 @media(max-width:480px){
-  .gallery-card{width:260px;height:360px}
+  .gallery-card{width:250px;height:min(50vh,360px)}
   .card-back{padding:24px}
 }
 
 /* Smooth appearance */
 body.loaded *{
   transition-timing-function:cubic-bezier(0.22,1,0.36,1) !important;
+}
+
+/* Keyboard focus — visible for keyboard users, unobtrusive for mouse users */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible{
+  outline:2px solid var(--copper);
+  outline-offset:3px;
+  border-radius:2px;
+}
+
+/* Skip link */
+.skip-link{
+  position:absolute;left:-9999px;top:0;z-index:10001;
+  background:var(--copper);color:var(--bg-deep);
+  padding:12px 20px;font-family:'Space Grotesk',sans-serif;
+  font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;
+  text-decoration:none;
+}
+.skip-link:focus{left:16px;top:16px}
+
+/* Respect reduced-motion preferences */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+  }
+  #grain{animation:none}
+  .preloader-line::after,.scroll-line::after{animation:none}
+  /* Ensure scroll-revealed content is visible without animation */
+  .reveal-up,.reveal-scale,.reveal-left,.reveal-right{opacity:1 !important;transform:none !important}
+  .reveal-clip{clip-path:none !important}
+  .hero-sub,.hero-scroll-indicator,.float-el{opacity:1 !important}
 }
 </style>
 </head>
@@ -706,22 +761,26 @@ body.loaded *{
 <!-- Vignette -->
 <div id="vignette"></div>
 
+<a href="#philosophy" class="skip-link">Skip to main content</a>
+
 <!-- Navigation -->
-<nav id="nav">
-  <a href="#" class="nav-logo">FORGE</a>
-  <ul class="nav-links">
+<nav id="nav" aria-label="Main navigation">
+  <a href="#top" class="nav-logo" aria-label="FORGE — back to top">FORGE</a>
+  <ul class="nav-links" id="nav-links">
     <li><a href="#philosophy">Philosophy</a></li>
     <li><a href="#training">Training</a></li>
     <li><a href="#facility">Facility</a></li>
     <li><a href="#community">Community</a></li>
   </ul>
-  <button class="nav-menu-btn" aria-label="Menu">
+  <button class="nav-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
     <span></span><span></span><span></span>
   </button>
 </nav>
 
+<main id="main">
+
 <!-- Hero -->
-<section id="hero">
+<section id="hero" aria-label="Introduction">
   <div class="hero-bg">
     <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80" alt="Dark gym interior with dramatic lighting" loading="eager">
   </div>
@@ -941,7 +1000,7 @@ body.loaded *{
       </div>
     </div>
     <div class="facility-slide" data-slide="1">
-      <img src="https://images.unsplash.com/photo-1533681904393-9ab6ebed745e?auto=format&fit=crop&w=1600&q=80" alt="Boxing and combat training area" loading="lazy">
+      <img src="https://images.unsplash.com/photo-1591117207239-788bf8de6c3b?auto=format&fit=crop&w=1600&q=80" alt="Boxing and combat training area with heavy bags" loading="lazy">
       <div class="facility-slide-overlay">
         <div class="facility-slide-info">
           <div class="facility-slide-name">The Ring</div>
@@ -1025,7 +1084,7 @@ body.loaded *{
     </div>
 
     <div class="masonry-item reveal-up">
-      <img src="https://images.unsplash.com/photo-1550345332-09e3ac987658?auto=format&fit=crop&w=600&q=80" alt="Team training together" loading="lazy">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80" alt="Athletes competing during a team event" loading="lazy">
       <div class="masonry-item-overlay">
         <div><div class="masonry-item-name">Forge Games</div><div class="masonry-item-role">Annual Competition</div></div>
       </div>
@@ -1040,6 +1099,8 @@ body.loaded *{
 
   </div>
 </section>
+
+</main>
 
 <!-- Footer -->
 <footer id="footer">
@@ -1057,25 +1118,36 @@ body.loaded *{
     </div>
     <div class="footer-col">
       <div class="footer-col-title">Programs</div>
-      <a href="#">Forge Strength</a>
-      <a href="#">Endure</a>
-      <a href="#">Strike</a>
-      <a href="#">Ascend</a>
+      <a href="#training">Forge Strength</a>
+      <a href="#training">Endure</a>
+      <a href="#training">Strike</a>
+      <a href="#training">Ascend</a>
     </div>
     <div class="footer-col">
       <div class="footer-col-title">Contact</div>
-      <a href="#">hello@forge.la</a>
-      <a href="#">+1 (310) 555-0147</a>
-      <a href="#">8421 Wilshire Blvd</a>
-      <a href="#">Beverly Hills, CA</a>
+      <a href="mailto:hello@forge.la">hello@forge.la</a>
+      <a href="tel:+13105550147">+1 (310) 555-0147</a>
+      <a href="https://maps.google.com/?q=8421+Wilshire+Blvd,+Beverly+Hills,+CA" target="_blank" rel="noopener noreferrer">8421 Wilshire Blvd<br>Beverly Hills, CA</a>
     </div>
   </div>
   <div class="footer-bottom">
-    <div class="footer-copy">&copy; 2024 FORGE. All rights reserved.</div>
+    <div class="footer-copy">&copy; <span id="year">2026</span> FORGE. All rights reserved.</div>
     <div class="footer-socials">
-      <a href="#" aria-label="Instagram">&#9679;</a>
-      <a href="#" aria-label="YouTube">&#9679;</a>
-      <a href="#" aria-label="Twitter">&#9679;</a>
+      <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="FORGE on Instagram">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+      <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="FORGE on YouTube">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+      <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="FORGE on X">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M17.5 3h3l-6.6 7.6L21.5 21h-5.4l-4.2-5.5L6.9 21H3.8l6.9-7.9L2.9 3h5.5l3.9 5.2z"/>
+        </svg>
+      </a>
     </div>
   </div>
 </footer>
@@ -1084,19 +1156,39 @@ body.loaded *{
 (function(){
   "use strict";
 
+  // Respect the user's motion preference throughout.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Keep the copyright year current without a rebuild.
+  const yearEl = document.getElementById('year');
+  if(yearEl) yearEl.textContent = String(new Date().getFullYear());
+
   // ─── Preloader ───
   const preloader = document.getElementById('preloader');
   const preloaderBrand = preloader.querySelector('.preloader-brand');
+  let revealed = false;
 
-  gsap.to(preloaderBrand, { opacity:1, duration:0.8, ease:'power2.out', delay:0.2 });
-  gsap.to(preloader, {
-    opacity:0, duration:0.8, ease:'power3.inOut', delay:2,
-    onComplete:()=>{
-      preloader.style.display='none';
-      document.body.classList.add('loaded');
-      initAnimations();
-    }
-  });
+  function revealSite(){
+    if(revealed) return;
+    revealed = true;
+    preloader.style.display = 'none';
+    document.body.classList.add('loaded');
+    try { initAnimations(); } catch(err){ console.error('[FORGE] animation init failed', err); }
+  }
+
+  // Failsafe: never let a slow/blocked CDN leave the visitor staring at a blank screen.
+  const failsafe = setTimeout(revealSite, 4000);
+
+  if(reduceMotion){
+    clearTimeout(failsafe);
+    revealSite();
+  } else {
+    gsap.to(preloaderBrand, { opacity:1, duration:0.6, ease:'power2.out', delay:0.1 });
+    gsap.to(preloader, {
+      opacity:0, duration:0.6, ease:'power3.inOut', delay:1.1,
+      onComplete:()=>{ clearTimeout(failsafe); revealSite(); }
+    });
+  }
 
   // ─── Navigation ───
   const nav = document.getElementById('nav');
@@ -1111,9 +1203,23 @@ body.loaded *{
   // Smooth scroll for anchor links
   document.querySelectorAll('a[href^="#"]').forEach(a=>{
     a.addEventListener('click', e=>{
+      const href = a.getAttribute('href');
+
+      // "#" and "#top" are not valid selectors — treat them as "scroll to top".
+      if(!href || href === '#' || href === '#top'){
+        e.preventDefault();
+        window.scrollTo({top:0, behavior:reduceMotion ? 'auto' : 'smooth'});
+        return;
+      }
+
+      let target = null;
+      try { target = document.querySelector(href); } catch(_) { target = null; }
+      if(!target) return; // let the browser handle anything we can't resolve
+
       e.preventDefault();
-      const target = document.querySelector(a.getAttribute('href'));
-      if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+      // ScrollTrigger pinning shifts document offsets, so resolve the live position.
+      const top = target.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({top, behavior:reduceMotion ? 'auto' : 'smooth'});
     });
   });
 
@@ -1130,6 +1236,7 @@ body.loaded *{
   });
 
   function updateParallax(){
+    if(reduceMotion){ return; }
     currentX += (mouseX - currentX) * 0.06;
     currentY += (mouseY - currentY) * 0.06;
 
@@ -1220,14 +1327,23 @@ body.loaded *{
   const particles = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particles);
 
+  // Only render while the hero is actually on screen (saves GPU/battery).
+  let heroVisible = true;
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(entries=>{
+      heroVisible = entries[0].isIntersecting;
+    }, {threshold:0}).observe(document.getElementById('hero'));
+  }
+
   let heroTime = 0;
   function animateHero(){
-    heroTime += 0.016;
+    requestAnimationFrame(animateHero);
+    if(!heroVisible || document.hidden) return;
+    heroTime += reduceMotion ? 0 : 0.016;
     particleMaterial.uniforms.uTime.value = heroTime;
     particleMaterial.uniforms.uMouse.value.set(currentX, currentY);
     particles.rotation.y = heroTime * 0.02;
     renderer.render(scene, camera);
-    requestAnimationFrame(animateHero);
   }
   animateHero();
 
@@ -1238,6 +1354,7 @@ body.loaded *{
     const facRenderer = new THREE.WebGLRenderer({ canvas:facCanvas, alpha:true, antialias:false });
     facRenderer.setSize(facSlide.offsetWidth, facSlide.offsetHeight);
     facRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    facCanvas.__renderer = facRenderer; // needed when the overlay moves between slides
 
     const facScene = new THREE.Scene();
     const facCamera = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
@@ -1267,7 +1384,7 @@ body.loaded *{
         void main(){
           vec2 uv = vUv;
           float n = noise(uv * 4.0 + uTime * 0.3);
-          vec2 offset = (n - 0.5) * uIntensity;
+          vec2 offset = vec2(n - 0.5) * uIntensity;
           float r = noise(uv * 3.0 + offset + uTime * 0.1);
           float g = noise(uv * 3.0 + offset + uTime * 0.1 + 0.5);
           float b = noise(uv * 3.0 + offset + uTime * 0.1 + 1.0);
@@ -1280,12 +1397,22 @@ body.loaded *{
     const facMesh = new THREE.Mesh(facGeo, facMat);
     facScene.add(facMesh);
 
+    let facVisible = false;
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(entries=>{
+        facVisible = entries[0].isIntersecting;
+      }, {threshold:0}).observe(document.getElementById('facility'));
+    } else {
+      facVisible = true;
+    }
+
     let facTime = 0;
     function animateFac(){
+      requestAnimationFrame(animateFac);
+      if(!facVisible || document.hidden || reduceMotion) return;
       facTime += 0.016;
       facMat.uniforms.uTime.value = facTime;
       facRenderer.render(facScene, facCamera);
-      requestAnimationFrame(animateFac);
     }
     animateFac();
 
@@ -1383,14 +1510,25 @@ body.loaded *{
         const maxX = totalCardWidth() - window.innerWidth + 80;
         gsap.set(galleryTrack, {x: -progress * maxX});
 
-        // 3D card flip based on position
-        cards.forEach((card, i)=>{
-          const cardCenter = (card.offsetLeft + card.offsetWidth / 2 - progress * maxX + window.innerWidth / 2) / window.innerWidth;
-          const flipAngle = Math.max(0, Math.min(180, (cardCenter - 0.3) * 360));
+        // 3D card flip: a card shows its photo (front) while travelling across the
+        // viewport and only flips to its detail side (back) as it nears centre-left.
+        cards.forEach(card=>{
           const inner = card.querySelector('.card-inner');
-          if(inner){
-            gsap.set(inner, { rotateY: flipAngle, rotateX: Math.sin(flipAngle * Math.PI / 360) * 5 });
-          }
+          if(!inner) return;
+
+          // Where the card's centre currently sits, as a 0..1 fraction of the viewport.
+          const centre = (card.offsetLeft + card.offsetWidth / 2 - progress * maxX) / window.innerWidth;
+
+          // Flip through 0->180 across a narrow band around the middle of the screen.
+          const t = (0.62 - centre) / 0.34;            // 0 before the band, 1 after it
+          const eased = Math.max(0, Math.min(1, t));
+          const flipAngle = eased * 180;
+
+          gsap.set(inner, {
+            rotateY: flipAngle,
+            rotateX: Math.sin(eased * Math.PI) * 4,
+            scale: 0.94 + Math.sin(eased * Math.PI) * 0.06
+          });
         });
       }
     });
@@ -1432,40 +1570,45 @@ body.loaded *{
       currentSlide = index;
       if(facCurrentEl) facCurrentEl.textContent = String(currentSlide + 1).padStart(2, '0');
 
-      // Move facility canvas to active slide
+      // Move the WebGL overlay onto the newly active slide and resize it to match.
       const canvas = document.getElementById('facility-canvas');
       if(canvas && incoming){
         incoming.appendChild(canvas);
-        const facRenderer = canvas.__renderer;
-        if(facRenderer){
-          facRenderer.setSize(incoming.offsetWidth, incoming.offsetHeight);
-        }
+        const r = canvas.__renderer;
+        if(r) r.setSize(incoming.offsetWidth, incoming.offsetHeight);
       }
     }
 
-    // Store renderer reference
-    if(facCanvas && facCanvas.__renderer) {
-      // Already stored during creation
-    }
+    const facPrev = document.getElementById('facPrev');
+    const facNext = document.getElementById('facNext');
 
-    document.getElementById('facPrev').addEventListener('click', ()=> showSlide(currentSlide - 1));
-    document.getElementById('facNext').addEventListener('click', ()=> showSlide(currentSlide + 1));
+    // Once the visitor drives the carousel themselves, stop hijacking it on scroll.
+    let userTookOver = false;
+    facPrev.addEventListener('click', ()=>{ userTookOver = true; showSlide(currentSlide - 1); });
+    facNext.addEventListener('click', ()=>{ userTookOver = true; showSlide(currentSlide + 1); });
 
-    // Auto-advance on scroll
+    // Keyboard support for the carousel.
+    document.getElementById('facilityCarousel').addEventListener('keydown', e=>{
+      if(e.key === 'ArrowLeft'){ userTookOver = true; showSlide(currentSlide - 1); }
+      if(e.key === 'ArrowRight'){ userTookOver = true; showSlide(currentSlide + 1); }
+    });
+
+    // Gentle auto-advance on scroll, but only until the visitor takes control.
+    const advance = i => { if(!userTookOver && currentSlide !== i) showSlide(i); };
     ScrollTrigger.create({
       trigger:'#facility',
       start:'top 60%',
       end:'bottom 40%',
-      onEnter:()=> showSlide(1),
-      onLeaveBack:()=> showSlide(0),
-      onEnterBack:()=> showSlide(1),
-      onLeave:()=> showSlide(2)
+      onEnter:()=> advance(1),
+      onLeaveBack:()=> advance(0),
+      onEnterBack:()=> advance(1),
+      onLeave:()=> advance(2)
     });
 
     // Facility zoom on scroll
-    gsap.to('.facility-carousel', {
+    gsap.fromTo('.facility-carousel', {scale:0.95}, {
       scrollTrigger:{trigger:'.facility-carousel', start:'top 80%', end:'top 20%', scrub:true},
-      scale:1, ease:'power2.out', from:{scale:0.95}
+      scale:1, ease:'power2.out'
     });
 
     // ─── Community Masonry Reveals ───
@@ -1508,6 +1651,8 @@ body.loaded *{
   if(menuBtn){
     menuBtn.addEventListener('click', ()=>{
       menuOpen = !menuOpen;
+      menuBtn.setAttribute('aria-expanded', String(menuOpen));
+      menuBtn.setAttribute('aria-label', menuOpen ? 'Close menu' : 'Open menu');
       if(menuOpen){
         navLinks.style.display = 'flex';
         navLinks.style.position = 'fixed';
@@ -1551,6 +1696,11 @@ body.loaded *{
       a.addEventListener('click', ()=>{
         if(menuOpen) menuBtn.click();
       });
+    });
+
+    // Escape closes the mobile menu.
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'Escape' && menuOpen) menuBtn.click();
     });
   }
 

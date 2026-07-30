@@ -1,0 +1,20 @@
+{
+  "name": "forge-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FORGE — Luxury Athletic Performance. Static marketing site.",
+  "scripts": {
+    "dev": "serve . --listen 3000 --no-clipboard",
+    "start": "serve . --listen 3000 --no-clipboard",
+    "build": "echo \"Static site — nothing to build\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lesetjakgotso5-bot/forge-website.git"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "serve": "^14.2.6"
+  }
+}
